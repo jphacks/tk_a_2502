@@ -39,7 +39,7 @@ export default function LoginPage() {
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
             今日のパソコン知識！
           </CardTitle>
-          <CardDescription className="text-base text-muted-foreground">1日1本、出社時に学ぶ業務効率化</CardDescription>
+          <CardDescription className="text-base text-muted-foreground">1日1分、出社時に学ぶ業務効率化</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-6">
