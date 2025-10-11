@@ -21,8 +21,7 @@ export default function VideoPage() {
   }, [router])
 
   const handlePractice = () => {
-    // Open attendance URL in new tab
-    window.open("https://intranet.company.local/attendance", "_blank")
+    router.push("/practice")
   }
 
   if (!userName) {
