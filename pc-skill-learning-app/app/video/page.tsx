@@ -20,14 +20,7 @@ export default function VideoPage() {
     }
   }, [router])
 
-  const [videoEnded, setVideoEnded] = useState(false)
-
-  const handleKnown = () => {
-    // 何もしない（そのまま終了）
-  }
-
-  const handleUnknown = () => {
-    // 実践ページに遷移
+  const handlePractice = () => {
     router.push("/practice")
   }
 
