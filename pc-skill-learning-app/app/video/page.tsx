@@ -8,12 +8,9 @@ import { Progress } from "@/components/ui/progress"
 
 export default function VideoPage() {
   const [userName, setUserName] = useState("")
-<<<<<<< HEAD
   const [videoEnded, setVideoEnded] = useState(false)
   const [userProgress, setUserProgress] = useState<number>(0)
   const [loading, setLoading] = useState(true)
-=======
->>>>>>> 5ce4cc188b72058a0a32be35c11ca0ef0bd03e74
   const router = useRouter()
 
   useEffect(() => {
@@ -33,11 +30,7 @@ export default function VideoPage() {
     }
   }, [router])
 
-  const [videoEnded, setVideoEnded] = useState(false)
 
-<<<<<<< HEAD
-  // 動画を見終わった後のボタン
-  // 進捗データ保存関数
   // 進捗データ保存関数（API経由）
   const saveProgress = async (id: string, progress: number) => {
     await fetch("/api/progress", {
@@ -59,15 +52,6 @@ export default function VideoPage() {
     saveProgress(userName, userProgress).then(() => {
       router.push("/practice")
     })
-=======
-  const handleKnown = () => {
-    // 何もしない（そのまま終了）
-  }
-
-  const handleUnknown = () => {
-    // 実践ページに遷移
-    router.push("/practice")
->>>>>>> 5ce4cc188b72058a0a32be35c11ca0ef0bd03e74
   }
 
   if (!userName) {
@@ -172,14 +156,12 @@ export default function VideoPage() {
               <Button
                 onClick={handleKnown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                disabled={!videoEnded}
               >
                 知っていた
               </Button>
               <Button
                 onClick={handleUnknown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
-                disabled={!videoEnded}
               >
                 知らなかった
               </Button>
