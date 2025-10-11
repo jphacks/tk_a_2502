@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 
 export default function PracticePage() {
   const [userName, setUserName] = useState("")
+  const [userProgress, setUserProgress] = useState<number>(0)
+  const [loading, setLoading] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
@@ -16,19 +18,38 @@ export default function PracticePage() {
       router.push("/")
     } else {
       setUserName(storedName)
+      // 進捗データ取得（API経由）
+      fetch("/api/progress")
+        .then(res => res.json())
+        .then(data => {
+          setUserProgress(data.users?.[storedName] ?? 0)
+        })
+        .finally(() => setLoading(false))
     }
   }, [router])
 
   const handleComplete = () => {
-    router.push("/complete")
+    // 進捗を+1して保存
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: userName, progress: userProgress + 1 })
+    }).then(() => {
+      router.push("/complete")
+    })
   }
 
   if (!userName) {
-    return null
+  return null
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
+      {loading && (
+        <div className="flex items-center justify-center h-screen">
+          <span>進捗データを読み込み中...</span>
+        </div>
+      )}
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-orange-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">

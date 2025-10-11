@@ -8,7 +8,12 @@ import { Progress } from "@/components/ui/progress"
 
 export default function VideoPage() {
   const [userName, setUserName] = useState("")
+<<<<<<< HEAD
   const [videoEnded, setVideoEnded] = useState(false)
+  const [userProgress, setUserProgress] = useState<number>(0)
+  const [loading, setLoading] = useState(true)
+=======
+>>>>>>> 5ce4cc188b72058a0a32be35c11ca0ef0bd03e74
   const router = useRouter()
 
   useEffect(() => {
@@ -18,28 +23,64 @@ export default function VideoPage() {
       router.push("/")
     } else {
       setUserName(storedName)
+      // 進捗データ取得（API経由）
+      fetch("/api/progress")
+        .then(res => res.json())
+        .then(data => {
+          setUserProgress(data.users?.[storedName] ?? 0)
+        })
+        .finally(() => setLoading(false))
     }
   }, [router])
 
-  const handlePractice = () => {
-    router.push("/practice")
+  const [videoEnded, setVideoEnded] = useState(false)
+
+<<<<<<< HEAD
+  // 動画を見終わった後のボタン
+  // 進捗データ保存関数
+  // 進捗データ保存関数（API経由）
+  const saveProgress = async (id: string, progress: number) => {
+    await fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: id, progress })
+    })
   }
 
-  // 動画を見終わった後のボタン
   const handleKnown = () => {
-    router.push("/complete")
+    // 進捗を+1して保存
+    saveProgress(userName, userProgress + 1).then(() => {
+      router.push("/complete")
+    })
   }
 
   const handleUnknown = () => {
+    // 進捗はそのまま
+    saveProgress(userName, userProgress).then(() => {
+      router.push("/practice")
+    })
+=======
+  const handleKnown = () => {
+    // 何もしない（そのまま終了）
+  }
+
+  const handleUnknown = () => {
+    // 実践ページに遷移
     router.push("/practice")
+>>>>>>> 5ce4cc188b72058a0a32be35c11ca0ef0bd03e74
   }
 
   if (!userName) {
-    return null
+  return null
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
+      {loading && (
+        <div className="flex items-center justify-center h-screen">
+          <span>進捗データを読み込み中...</span>
+        </div>
+      )}
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-orange-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -111,19 +152,19 @@ export default function VideoPage() {
                 <span className="text-sm text-muted-foreground">今週の達成状況</span>
               </div>
               <div className="flex justify-center gap-6 mb-2">
-                {/* 月〜金のみ、丸と文字を大きく */}
+                {/* 月〜金のみ、丸と文字を大きく。進捗に応じてチェック */}
                 {['月','火','水','木','金'].map((day, idx) => (
                   <div key={day} className="flex flex-col items-center">
                     <span className="text-base text-gray-600 mb-2 font-bold">{day}</span>
                     <div
-                      className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shadow-lg transition-all duration-300 ${idx < 3 ? 'bg-gradient-to-br from-orange-400 to-amber-400 text-white' : 'bg-gray-200 text-gray-400'}`}
+                      className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shadow-lg transition-all duration-300 ${idx < userProgress ? 'bg-gradient-to-br from-orange-400 to-amber-400 text-white' : 'bg-gray-200 text-gray-400'}`}
                     >
-                      {idx < 3 ? '✓' : ''}
+                      {idx < userProgress ? '✓' : ''}
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-sm text-muted-foreground text-center">あと{5-3}日で今週の目標達成！</p>
+              <p className="text-sm text-muted-foreground text-center">あと{5-userProgress}日で今週の目標達成！</p>
             </div>
 
             {/* Action Buttons: Known / Unknown */}
@@ -131,14 +172,14 @@ export default function VideoPage() {
               <Button
                 onClick={handleKnown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                // disabled={!videoEnded}
+                disabled={!videoEnded}
               >
                 知っていた
               </Button>
               <Button
                 onClick={handleUnknown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
-                // disabled={!videoEnded}
+                disabled={!videoEnded}
               >
                 知らなかった
               </Button>
