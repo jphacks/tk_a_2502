@@ -4,12 +4,10 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 
 export default function VideoPage() {
   const [userName, setUserName] = useState("")
   const [videoEnded, setVideoEnded] = useState(false)
-  const [userProgress, setUserProgress] = useState<number>(0)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
@@ -20,49 +18,27 @@ export default function VideoPage() {
       router.push("/")
     } else {
       setUserName(storedName)
-      // 進捗データ取得（API経由）
-      fetch("/api/progress")
-        .then(res => res.json())
-        .then(data => {
-          setUserProgress(data.users?.[storedName] ?? 0)
-        })
-        .finally(() => setLoading(false))
+      setLoading(false)
     }
   }, [router])
 
-
-  // 進捗データ保存関数（API経由）
-  const saveProgress = async (id: string, progress: number) => {
-    await fetch("/api/progress", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: id, progress })
-    })
-  }
-
   const handleKnown = () => {
-    // 進捗を+1して保存
-    saveProgress(userName, userProgress + 1).then(() => {
-      router.push("/complete")
-    })
+    router.push("/complete")
   }
 
   const handleUnknown = () => {
-    // 進捗はそのまま
-    saveProgress(userName, userProgress).then(() => {
-      router.push("/practice")
-    })
+    router.push("/practice")
   }
 
   if (!userName) {
-  return null
+    return null
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
       {loading && (
         <div className="flex items-center justify-center h-screen">
-          <span>進捗データを読み込み中...</span>
+          <span>読み込み中...</span>
         </div>
       )}
       {/* Header */}
@@ -91,7 +67,6 @@ export default function VideoPage() {
           </div>
         </div>
       </header>
-      {/* ...existing code... */}
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-12">
@@ -99,7 +74,7 @@ export default function VideoPage() {
         <div className="mb-6">
           <Button
             variant="outline"
-            className="flex items-center gap-2 text-sm px-4 py-2"
+            className="flex items-center gap-2 text-sm px-4 py-2 bg-transparent"
             onClick={() => router.back()}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -127,28 +102,6 @@ export default function VideoPage() {
                 <source src="/videos/today.mp4" type="video/mp4" />
                 お使いのブラウザは動画タグをサポートしていません。
               </video>
-            </div>
-
-            {/* Progress Section - Calendar Style (Weekdays Only, Larger) */}
-            <div className="space-y-4 pt-6">
-              <div className="flex items-center justify-between text-base mb-3">
-                <span className="font-semibold text-gray-700">学習進捗</span>
-                <span className="text-sm text-muted-foreground">今週の達成状況</span>
-              </div>
-              <div className="flex justify-center gap-6 mb-2">
-                {/* 月〜金のみ、丸と文字を大きく。進捗に応じてチェック */}
-                {['月','火','水','木','金'].map((day, idx) => (
-                  <div key={day} className="flex flex-col items-center">
-                    <span className="text-base text-gray-600 mb-2 font-bold">{day}</span>
-                    <div
-                      className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shadow-lg transition-all duration-300 ${idx < userProgress ? 'bg-gradient-to-br from-orange-400 to-amber-400 text-white' : 'bg-gray-200 text-gray-400'}`}
-                    >
-                      {idx < userProgress ? '✓' : ''}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground text-center">あと{5-userProgress}日で今週の目標達成！</p>
             </div>
 
             {/* Action Buttons: Known / Unknown */}
