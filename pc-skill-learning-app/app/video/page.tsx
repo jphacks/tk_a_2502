@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress"
 
 export default function VideoPage() {
   const [userName, setUserName] = useState("")
+  const [videoEnded, setVideoEnded] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -20,14 +21,16 @@ export default function VideoPage() {
     }
   }, [router])
 
-  const [videoEnded, setVideoEnded] = useState(false)
+  const handlePractice = () => {
+    router.push("/practice")
+  }
 
+  // 動画を見終わった後のボタン
   const handleKnown = () => {
-    // 何もしない（そのまま終了）
+    router.push("/complete")
   }
 
   const handleUnknown = () => {
-    // 実践ページに遷移
     router.push("/practice")
   }
 
@@ -128,14 +131,14 @@ export default function VideoPage() {
               <Button
                 onClick={handleKnown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 shadow-lg hover:shadow-xl transition-all duration-200"
-                disabled={!videoEnded}
+                // disabled={!videoEnded}
               >
                 知っていた
               </Button>
               <Button
                 onClick={handleUnknown}
                 className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
-                disabled={!videoEnded}
+                // disabled={!videoEnded}
               >
                 知らなかった
               </Button>
