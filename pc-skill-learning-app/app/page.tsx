@@ -11,13 +11,16 @@ import { Label } from "@/components/ui/label"
 
 export default function LoginPage() {
   const [name, setName] = useState("")
+  const [password, setPassword] = useState("")
   const router = useRouter()
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    if (name.trim()) {
-      // Store user name in sessionStorage
+    if (name.trim() && password) {
+      // Store user name and password in sessionStorage
+      // Note: storing passwords in sessionStorage is insecure for real apps.
       sessionStorage.setItem("userName", name.trim())
+      sessionStorage.setItem("userPassword", password)
       router.push("/video")
     }
   }
@@ -50,12 +53,31 @@ export default function LoginPage() {
               <Input
                 id="name"
                 type="text"
-                placeholder="山田太郎"
+                placeholder="社員IDを入力"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="h-12 text-base border-2 focus:border-orange-400 transition-colors"
                 required
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-sm font-medium">
+                パスワード
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="パスワードを入力"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-12 text-base border-2 focus:border-orange-400 transition-colors"
+                required
+              />
+              <div className="text-right mt-2">
+                <a href="#" className="text-sm text-orange-600 hover:underline">
+                  パスワードを忘れた方はこちら
+                </a>
+              </div>
             </div>
             <Button
               type="submit"
