@@ -56,12 +56,7 @@ export default function VideoPage() {
           </div>
         </div>
       </header>
-      {/* Catchphrase */}
-      <div className="max-w-5xl mx-auto px-6 mt-6">
-        <div className="bg-gradient-to-r from-orange-400 to-amber-400 text-white text-center text-lg font-bold py-3 rounded-xl shadow-md animate-in fade-in duration-700">
-          もっと加速しよう！
-        </div>
-      </div>
+      {/* ...existing code... */}
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-12">
@@ -82,35 +77,62 @@ export default function VideoPage() {
           <CardContent className="p-8 space-y-6">
             {/* Video Title */}
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-gray-800">今日のスキル: ショートカットキーで時短術</h2>
+              <h2 className="text-2xl font-bold text-gray-800">今日のスキル: Ctrl + A で全選択</h2>
               <p className="text-sm text-muted-foreground">所要時間: 約90秒</p>
             </div>
 
             {/* Video Player */}
             <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-              <video className="w-full h-full" controls poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg">
+              <video
+                className="w-full h-full"
+                controls
+                poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg"
+                onEnded={() => setVideoEnded(true)}
+              >
                 <source src="/videos/today.mp4" type="video/mp4" />
                 お使いのブラウザは動画タグをサポートしていません。
               </video>
             </div>
 
-            {/* Progress Section */}
-            <div className="space-y-3 pt-4">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-gray-700">学習進捗</span>
-                <span className="font-semibold text-orange-600">80%</span>
+            {/* Progress Section - Calendar Style (Weekdays Only, Larger) */}
+            <div className="space-y-4 pt-6">
+              <div className="flex items-center justify-between text-base mb-3">
+                <span className="font-semibold text-gray-700">学習進捗</span>
+                <span className="text-sm text-muted-foreground">今週の達成状況</span>
               </div>
-              <Progress value={80} className="h-3" />
-              <p className="text-xs text-muted-foreground text-center">あと2本で今週の目標達成！</p>
+              <div className="flex justify-center gap-6 mb-2">
+                {/* 月〜金のみ、丸と文字を大きく */}
+                {['月','火','水','木','金'].map((day, idx) => (
+                  <div key={day} className="flex flex-col items-center">
+                    <span className="text-base text-gray-600 mb-2 font-bold">{day}</span>
+                    <div
+                      className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shadow-lg transition-all duration-300 ${idx < 3 ? 'bg-gradient-to-br from-orange-400 to-amber-400 text-white' : 'bg-gray-200 text-gray-400'}`}
+                    >
+                      {idx < 3 ? '✓' : ''}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground text-center">あと{5-3}日で今週の目標達成！</p>
             </div>
 
-            {/* Action Button */}
-            <Button
-              onClick={handlePractice}
-              className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
-            >
-              実践に進む →
-            </Button>
+            {/* Action Buttons: Known / Unknown */}
+            <div className="flex flex-col md:flex-row gap-4 pt-2">
+              <Button
+                onClick={handleKnown}
+                className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                disabled={!videoEnded}
+              >
+                知っていた
+              </Button>
+              <Button
+                onClick={handleUnknown}
+                className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
+                disabled={!videoEnded}
+              >
+                知らなかった
+              </Button>
+            </div>
 
             {/* Tips */}
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 space-y-2">
