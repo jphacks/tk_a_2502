@@ -8,19 +8,11 @@ import { Button } from "@/components/ui/button"
 export default function VideoPage() {
   // 戻りフラグ判定（クエリパラメータで判定）
   const [fromPractice, setFromPractice] = useState(false)
-  const [fromComplete, setFromComplete] = useState(false)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('from') === 'practice') {
       setFromPractice(true)
-      setFromComplete(false)
-    } else if (params.get('from') === 'complete') {
-      setFromPractice(false)
-      setFromComplete(false)
-    } else {
-      setFromPractice(false)
-      setFromComplete(false)
     }
   }, [])
   const [userName, setUserName] = useState("")
@@ -44,7 +36,7 @@ export default function VideoPage() {
   }
 
   const handleUnknown = () => {
-    router.push("/practice")
+    router.push("/practice/day1")
   }
 
   if (!userName) {
@@ -78,7 +70,7 @@ export default function VideoPage() {
         </div>
       </header>
 
-      {/* 次のページに進むボタン（fromPractice時のみ、ヘッダー下） */}
+      {/* 次のページに進むボタン（fromPractice時のみ） */}
       {fromPractice && (
         <div className="max-w-7xl mx-auto px-6 mt-4 flex justify-end">
           <Button
@@ -102,7 +94,7 @@ export default function VideoPage() {
                   <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="white" />
                   <path d="M8 12l2 2 4-4" stroke="orange" strokeWidth="2" fill="none" />
                 </svg>
-                今日のスキル
+                ２日目
               </div>
                 <div className="mt-4">
                   <h2 className="text-2xl font-bold text-gray-800">Windows + V でクリップボード履歴</h2>
@@ -111,21 +103,21 @@ export default function VideoPage() {
 
             {/* Video Player */}
               <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-                <video
-                  className="w-full h-full"
-                  controls
-                  poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg"
-                  onEnded={() => setVideoEnded(true)}
-                >
-                  <source src="/videos/today.mp4" type="video/mp4" />
-                  お使いのブラウザは動画タグをサポートしていません。
-                </video>
+                <iframe
+                  src="https://drive.google.com/file/d/1j-U4sVjxvfz4qE6Q5klEjHIKKRoIE98s/preview"
+                  allow="autoplay"
+                  className="absolute inset-0 w-full h-full rounded-xl border-0"
+                  style={{ background: "#222" }}
+                  title="動画プレイヤー"
+                  frameBorder="0"
+                  allowFullScreen
+                ></iframe>
               </div>
 
             {/* ...existing code... */}
 
             {/* Action Buttons: 条件で表示切替 */}
-            {(!fromPractice) && (
+            {!fromPractice && (
               <div className="flex flex-col md:flex-row gap-4 pt-2">
                 <Button
                   onClick={handleKnown}
@@ -138,18 +130,6 @@ export default function VideoPage() {
                   className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-700 hover:from-green-500 hover:to-green-800 shadow-lg hover:shadow-xl transition-all duration-200"
                 >
                   知らなかった
-                </Button>
-              </div>
-            )}
-
-            {/* 次のページに進むボタン（fromPractice時のみ、動画下部分） */}
-            {fromPractice && (
-              <div className="flex justify-end pt-6">
-                <Button
-                  onClick={() => router.push('/practice')}
-                  className="h-10 px-6 text-base font-bold bg-gradient-to-r from-orange-300 to-amber-400 text-white rounded-lg shadow-md hover:from-orange-400 hover:to-amber-500 transition-all duration-200"
-                >
-                  次のページに進む →
                 </Button>
               </div>
             )}

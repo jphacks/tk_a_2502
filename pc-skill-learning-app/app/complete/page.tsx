@@ -61,10 +61,29 @@ export default function CompletePage() {
     setUserName(storedName)
 
     fetch("/api/progress")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch progress data")
+        }
+        return res.json()
+      })
       .then((data) => {
-        const userRecords = data.users?.[storedName] ?? []
-        setAttendanceRecords(userRecords)
+        const rawUserData = data.users?.[storedName]
+
+        if (!rawUserData) {
+          setAttendanceRecords([])
+          return
+        }
+
+        // 新しい形式の場合はattendance配列を取得
+        if (typeof rawUserData === "object" && "attendance" in rawUserData) {
+          setAttendanceRecords(rawUserData.attendance || [])
+        } else if (Array.isArray(rawUserData)) {
+          // 古い形式（配列）の場合はそのまま使用
+          setAttendanceRecords(rawUserData)
+        } else {
+          setAttendanceRecords([])
+        }
       })
       .catch((error) => {
         console.error("[v0] 勤怠データの取得に失敗しました", error)
@@ -355,6 +374,19 @@ export default function CompletePage() {
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Googleフォームおすすめショートカットキーリンク */}
+            <div className="space-y-2 text-center mb-4">
+              <p className="text-base font-semibold text-orange-700">おすすめのショートカットキーを教えてください！</p>
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdkQWZFqWlT99uhuM2I1O0GCboZFlY353-9KtnxGd6lKmDyew/viewform" // ←ここを本物のGoogleフォームURLに変更してください
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-6 py-3 rounded-lg bg-gradient-to-r from-green-400 to-green-600 text-white font-bold shadow-lg hover:from-green-500 hover:to-green-700 transition-all duration-200"
+              >
+                Googleフォームで送信する
+              </a>
             </div>
 
             <Button
