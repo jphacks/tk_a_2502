@@ -70,6 +70,18 @@ export default function VideoPage() {
         </div>
       </header>
 
+      {/* 次のページに進むボタン（fromPractice時のみ） */}
+      {fromPractice && (
+        <div className="max-w-7xl mx-auto px-6 mt-4 flex justify-end">
+          <Button
+            onClick={() => router.push('/practice')}
+            className="h-10 px-6 text-base font-bold bg-gradient-to-r from-orange-300 to-amber-400 text-white rounded-lg shadow-md hover:from-orange-400 hover:to-amber-500 transition-all duration-200"
+          >
+            次のページに進む →
+          </Button>
+        </div>
+      )}
+
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-12">
         {/* ...existing code... */}
@@ -84,50 +96,40 @@ export default function VideoPage() {
                 </svg>
                 今日のスキル
               </div>
+                <div className="mt-4">
+                  <h2 className="text-2xl font-bold text-gray-800">Windows + V でクリップボード履歴</h2>
+                </div>
             </div>
 
             {/* Video Player */}
-            <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-              <video
-                className="w-full h-full"
-                controls
-                poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg"
-                onEnded={() => setVideoEnded(true)}
-              >
-                <source src="/videos/today.mp4" type="video/mp4" />
-                お使いのブラウザは動画タグをサポートしていません。
-              </video>
-            </div>
-            {/* Skill Description under video */}
-            <div className="text-center mt-6">
-              <h2 className="text-2xl font-bold text-gray-800">Windows + V でクリップボード履歴</h2>
-            </div>
+              <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
+                <video
+                  className="w-full h-full"
+                  controls
+                  poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg"
+                  onEnded={() => setVideoEnded(true)}
+                >
+                  <source src="/videos/today.mp4" type="video/mp4" />
+                  お使いのブラウザは動画タグをサポートしていません。
+                </video>
+              </div>
 
             {/* ...existing code... */}
 
             {/* Action Buttons: 条件で表示切替 */}
-            {fromPractice ? (
-              <div className="flex justify-end pt-2">
-                <Button
-                  onClick={() => router.push('/practice')}
-                  className="h-12 px-8 text-base font-bold bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white shadow-md transition-all duration-200 rounded-xl"
-                >
-                  次のページに進む →
-                </Button>
-              </div>
-            ) : (
+            {!fromPractice && (
               <div className="flex flex-col md:flex-row gap-4 pt-2">
-                <Button
-                  onClick={handleUnknown}
-                  className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 shadow-lg hover:shadow-xl transition-all duration-200"
-                >
-                  知らなかった
-                </Button>
                 <Button
                   onClick={handleKnown}
                   className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
                 >
                   知っていた
+                </Button>
+                <Button
+                  onClick={handleUnknown}
+                  className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-700 hover:from-green-500 hover:to-green-800 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  知らなかった
                 </Button>
               </div>
             )}
