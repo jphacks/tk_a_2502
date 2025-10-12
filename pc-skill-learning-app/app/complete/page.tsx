@@ -53,10 +53,29 @@ export default function CompletePage() {
     setUserName(storedName)
 
     fetch("/api/progress")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Failed to fetch progress data")
+        }
+        return res.json()
+      })
       .then((data) => {
-        const userRecords = data.users?.[storedName] ?? []
-        setAttendanceRecords(userRecords)
+        const rawUserData = data.users?.[storedName]
+
+        if (!rawUserData) {
+          setAttendanceRecords([])
+          return
+        }
+
+        // 新しい形式の場合はattendance配列を取得
+        if (typeof rawUserData === "object" && "attendance" in rawUserData) {
+          setAttendanceRecords(rawUserData.attendance || [])
+        } else if (Array.isArray(rawUserData)) {
+          // 古い形式（配列）の場合はそのまま使用
+          setAttendanceRecords(rawUserData)
+        } else {
+          setAttendanceRecords([])
+        }
       })
       .catch((error) => {
         console.error("[v0] 勤怠データの取得に失敗しました", error)

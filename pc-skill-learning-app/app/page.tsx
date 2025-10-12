@@ -10,6 +10,16 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 
+interface VideoProgress {
+  completedDays: string[]
+  currentDay: string
+}
+
+interface UserData {
+  attendance: Array<{ date: string; clockIn?: string; clockOut?: string }>
+  videoProgress?: VideoProgress
+}
+
 export default function LoginPage() {
   const [name, setName] = useState("")
   const [password, setPassword] = useState("")
@@ -20,25 +30,81 @@ export default function LoginPage() {
     if (name.trim() && password) {
       sessionStorage.setItem("userName", name.trim())
       sessionStorage.setItem("userPassword", password)
-  
-      // 出勤記録を取得
-      const res = await fetch("/api/progress")
-      const data = await res.json()
-      const userRecords = data.users?.[name.trim()] ?? []
-  
-      // 今日の日付
-      const today = new Date()
-      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
-  
-      // 今日の出勤記録があるか判定
-      const hasClockedIn = userRecords.some((r: any) =>
-        (typeof r === "string" && r === todayStr) ||
-        (typeof r === "object" && r.date === todayStr && r.clockIn)
-      )
-  
-      if (hasClockedIn) {
-        router.push("/complete")
-      } else {
+
+      try {
+        const res = await fetch("/api/progress")
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch progress data")
+        }
+
+        const data = await res.json()
+        const rawUserData = data.users?.[name.trim()]
+
+        let userData: UserData
+        if (!rawUserData) {
+          // ユーザーデータがない場合
+          userData = {
+            attendance: [],
+            videoProgress: {
+              completedDays: [],
+              currentDay: "day1",
+            },
+          }
+        } else if (typeof rawUserData === "object" && "attendance" in rawUserData) {
+          // 新しい形式の場合
+          userData = {
+            attendance: rawUserData.attendance || [],
+            videoProgress: rawUserData.videoProgress || {
+              completedDays: [],
+              currentDay: "day1",
+            },
+          }
+        } else if (Array.isArray(rawUserData)) {
+          // 古い形式（配列のみ）の場合
+          userData = {
+            attendance: rawUserData,
+            videoProgress: {
+              completedDays: [],
+              currentDay: "day1",
+            },
+          }
+        } else {
+          // 予期しない形式の場合
+          userData = {
+            attendance: [],
+            videoProgress: {
+              completedDays: [],
+              currentDay: "day1",
+            },
+          }
+        }
+
+        // 今日の日付
+        const today = new Date()
+        const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+
+        const hasClockedIn = userData.attendance.some((r) => r.date === todayStr && r.clockIn)
+
+        if (hasClockedIn) {
+          router.push("/complete")
+        } else {
+          const nextDay = userData.videoProgress?.currentDay || "day1"
+
+          await fetch("/api/progress", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: name.trim(),
+              completedDay: nextDay,
+            }),
+          })
+
+          router.push(`/video/${nextDay}`)
+        }
+      } catch (error) {
+        console.error("[v0] ログイン処理でエラーが発生しました:", error)
+        // エラーが発生してもday1に遷移
         router.push("/video/day1")
       }
     }
