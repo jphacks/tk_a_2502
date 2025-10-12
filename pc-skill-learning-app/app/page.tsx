@@ -52,7 +52,7 @@ export default function LoginPage() {
             <img src="/shift-logo.png" alt="Shift Logo" className="w-24 h-24 object-contain" />
           </div>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
-            今日のパソコン知識！
+            今日の一押し👆
           </CardTitle>
           <CardDescription className="text-base text-muted-foreground">1日1分、出社時に学ぶ業務効率化</CardDescription>
         </CardHeader>
