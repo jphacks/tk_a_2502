@@ -3,6 +3,11 @@
     "a": {
       "attendance": [
         {
+          "date": "2025-10-10",
+          "clockIn": "10:00:08",
+          "clockOut": "11:25:11"
+        },
+        {
           "date": "2025-10-11",
           "clockIn": "10:00:08",
           "clockOut": "11:25:11"
@@ -16,79 +21,6 @@
       "videoProgress": {
         "completedDays": [],
         "currentDay": "day1"
-      }
-    },
-    "jun": {
-      "attendance": [
-        {
-          "date": "2025-10-01",
-          "clockIn": "10:00:08",
-          "clockOut": "11:25:11"
-        },
-        {
-          "date": "2025-10-05",
-          "clockIn": "10:00:08",
-          "clockOut": "11:25:11"
-        },
-        {
-          "date": "2025-10-10",
-          "clockIn": "10:00:08",
-          "clockOut": "11:25:11"
-        },
-        {
-          "date": "2025-10-12",
-          "clockIn": "11:05:56",
-          "clockOut": "11:06:04"
-        }
-      ],
-      "videoProgress": {
-        "completedDays": [],
-        "currentDay": "day1"
-      }
-    },
-    "aiueo": {
-      "attendance": [
-        {
-          "date": "2025-10-12",
-          "clockIn": "11:19:12",
-          "clockOut": "11:19:24"
-        }
-      ],
-      "videoProgress": {
-        "completedDays": [],
-        "currentDay": "day1"
-      }
-    },
-    "ee": {
-      "attendance": [
-        {
-          "date": "2025-10-12",
-          "clockIn": "11:59:59",
-          "clockOut": "12:00:27"
-        }
-      ],
-      "videoProgress": {
-        "completedDays": [],
-        "currentDay": "day1"
-      }
-    },
-    "qq": {
-      "attendance": [],
-      "videoProgress": {
-        "completedDays": [
-          "day1"
-        ],
-        "currentDay": "day2"
-      }
-    },
-    "tt": {
-      "attendance": [],
-      "videoProgress": {
-        "completedDays": [
-          "day1",
-          "day2"
-        ],
-        "currentDay": "day3"
       }
     }
   }
