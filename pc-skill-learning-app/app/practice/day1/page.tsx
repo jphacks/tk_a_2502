@@ -149,7 +149,7 @@ export default function PracticeDay1Page() {
                       value={pastedText}
                       onChange={(e) => setPastedText(e.target.value)}
                       placeholder="ここにペーストしてください..."
-                      className="w-full min-h-[100px] p-3 border-2 border-gray-200 rounded-lg focus:border-orange-400 focus:outline-none resize-none"
+                      className="w-full min-h-[100px] p-3 border-2 border-orange-400 rounded-lg focus:border-orange-400 focus:outline-none resize-none"
                     />
                   </div>
 
