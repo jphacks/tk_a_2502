@@ -7,6 +7,15 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 
 export default function VideoPage() {
+  // 戻りフラグ判定（クエリパラメータで判定）
+  const [fromPractice, setFromPractice] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('from') === 'practice') {
+      setFromPractice(true)
+    }
+  }, [])
   const [userName, setUserName] = useState("")
   const [videoEnded, setVideoEnded] = useState(false)
   const [userProgress, setUserProgress] = useState<number>(0)
@@ -67,17 +76,10 @@ export default function VideoPage() {
       )}
       {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-orange-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-amber-500 rounded-xl flex items-center justify-center shadow-md">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-                />
-              </svg>
+            <div className="w-16 h-12 flex items-center justify-center">
+              <img src="/shift-logo.png" alt="Shift Logo" className="h-12 object-contain" />
             </div>
             <h1 className="text-xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
               今日のパソコン知識！
@@ -95,25 +97,18 @@ export default function VideoPage() {
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-12">
-        {/* Back Button */}
-        <div className="mb-6">
-          <Button
-            variant="outline"
-            className="flex items-center gap-2 text-sm px-4 py-2"
-            onClick={() => router.back()}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            前のページに戻る
-          </Button>
-        </div>
+        {/* ...existing code... */}
         <Card className="shadow-2xl border-0 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
           <CardContent className="p-8 space-y-6">
-            {/* Video Title */}
+            {/* Video Title with Badge */}
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-gray-800">今日のスキル: Ctrl + A で全選択</h2>
-              <p className="text-sm text-muted-foreground">所要時間: 約90秒</p>
+              <div className="inline-flex items-center gap-3 px-7 py-2 rounded-full bg-gradient-to-r from-orange-400 to-amber-400 text-white text-2xl font-extrabold shadow-lg">
+                <svg className="w-8 h-8 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="white" />
+                  <path d="M8 12l2 2 4-4" stroke="orange" strokeWidth="2" fill="none" />
+                </svg>
+                今日のスキル
+              </div>
             </div>
 
             {/* Video Player */}
@@ -128,44 +123,39 @@ export default function VideoPage() {
                 お使いのブラウザは動画タグをサポートしていません。
               </video>
             </div>
-
-            {/* Progress Section - Calendar Style (Weekdays Only, Larger) */}
-            <div className="space-y-4 pt-6">
-              <div className="flex items-center justify-between text-base mb-3">
-                <span className="font-semibold text-gray-700">学習進捗</span>
-                <span className="text-sm text-muted-foreground">今週の達成状況</span>
-              </div>
-              <div className="flex justify-center gap-6 mb-2">
-                {/* 月〜金のみ、丸と文字を大きく。進捗に応じてチェック */}
-                {['月','火','水','木','金'].map((day, idx) => (
-                  <div key={day} className="flex flex-col items-center">
-                    <span className="text-base text-gray-600 mb-2 font-bold">{day}</span>
-                    <div
-                      className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl font-extrabold shadow-lg transition-all duration-300 ${idx < userProgress ? 'bg-gradient-to-br from-orange-400 to-amber-400 text-white' : 'bg-gray-200 text-gray-400'}`}
-                    >
-                      {idx < userProgress ? '✓' : ''}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="text-sm text-muted-foreground text-center">あと{5-userProgress}日で今週の目標達成！</p>
+            {/* Skill Description under video */}
+            <div className="text-center mt-6">
+              <h2 className="text-2xl font-bold text-gray-800">Windows + V でクリップボード履歴</h2>
             </div>
 
-            {/* Action Buttons: Known / Unknown */}
-            <div className="flex flex-col md:flex-row gap-4 pt-2">
-              <Button
-                onClick={handleKnown}
-                className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 hover:to-green-700 shadow-lg hover:shadow-xl transition-all duration-200"
-              >
-                知っていた
-              </Button>
-              <Button
-                onClick={handleUnknown}
-                className="md:w-1/2 w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
-              >
-                知らなかった
-              </Button>
-            </div>
+            {/* ...existing code... */}
+
+            {/* Action Buttons: 条件で表示切替 */}
+            {fromPractice ? (
+              <div className="flex justify-end pt-2">
+                <Button
+                  onClick={() => router.push('/practice')}
+                  className="h-12 px-8 text-base font-bold bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white shadow-md transition-all duration-200 rounded-xl"
+                >
+                  次のページに進む →
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col md:flex-row gap-4 pt-2">
+                <Button
+                  onClick={handleUnknown}
+                  className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  知らなかった
+                </Button>
+                <Button
+                  onClick={handleKnown}
+                  className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  知っていた
+                </Button>
+              </div>
+            )}
 
             {/* Tips */}
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 space-y-2">
@@ -180,7 +170,9 @@ export default function VideoPage() {
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-orange-900">今日のポイント</p>
                   <p className="text-sm text-orange-800">
-                    Ctrl+C（コピー）、Ctrl+V（貼り付け）を使うだけで、作業時間が30%短縮できます！
+                    Windowsキー + V を押すと、過去にコピーした内容（クリップボード履歴）を一覧表示できます。<br />
+                    何度もコピー＆ペーストする作業が劇的に効率化します！<br />
+                    <span className="font-bold">※初回は機能を有効化する必要があります。</span>
                   </p>
                 </div>
               </div>
