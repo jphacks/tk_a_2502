@@ -18,17 +18,29 @@
 
 ## 開発技術
 ### 活用した技術
+#### 言語
+* TypeScript
+* JavaScript
+
 #### API・データ
-* 
-* 
+* Next.js Route Handlers
+* Fetch API
+* Web Storage
+* Clipboard API
+* Keyboard events
+* document.referrer / display-mode / navigator.standalone
+* HTML5
+* window.close()
 
 #### フレームワーク・ライブラリ・モジュール
-* 
-* 
+* Next.js
+* React 18
+* Tailwind CSS / PostCSS
+* react-hook-form, @hookform/resolvers, zod
+* recharts, lucide-react, embla-carousel-react, sonner, react-day-picker, input-otp
 
 #### デバイス
-* 
-* 
+* PC
 
 ### 独自技術
 #### ハッカソンで開発した独自機能・技術
