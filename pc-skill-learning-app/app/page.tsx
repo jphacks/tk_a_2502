@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import Link from "next/link"
 
 export default function LoginPage() {
   const [name, setName] = useState("")
@@ -48,7 +49,7 @@ export default function LoginPage() {
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="name" className="text-sm font-medium">
-                お名前または社員ID
+                社員ID
               </Label>
               <Input
                 id="name"
@@ -74,9 +75,9 @@ export default function LoginPage() {
                 required
               />
               <div className="text-right mt-2">
-                <a href="#" className="text-sm text-orange-600 hover:underline">
+                <Link href="/forgot-password" className="text-sm text-orange-600 hover:underline">
                   パスワードを忘れた方はこちら
-                </a>
+                </Link>
               </div>
             </div>
             <Button
