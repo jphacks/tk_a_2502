@@ -5,12 +5,10 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
-function StampIcon() {
+function ClockInStampIcon() {
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      {/* Outer circle */}
       <circle cx="16" cy="16" r="15" stroke="#ec4899" strokeWidth="2" fill="#fce7f3" />
-      {/* Star */}
       <path
         d="M16 6L18.472 13.236L26 13.528L19.764 18.236L22.236 26L16 21.292L9.764 26L12.236 18.236L6 13.528L13.528 13.236L16 6Z"
         fill="#ec4899"
@@ -19,14 +17,32 @@ function StampIcon() {
   )
 }
 
+function ClockOutStampIcon() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="16" cy="16" r="15" stroke="#6b7280" strokeWidth="2" fill="#e5e7eb" />
+      <path
+        d="M16 6L18.472 13.236L26 13.528L19.764 18.236L22.236 26L16 21.292L9.764 26L12.236 18.236L6 13.528L13.528 13.236L16 6Z"
+        fill="#6b7280"
+      />
+    </svg>
+  )
+}
+
+interface AttendanceRecord {
+  date: string
+  clockIn?: string
+  clockOut?: string
+}
+
 export default function CompletePage() {
   const [userName, setUserName] = useState("")
-  const [clockOutDates, setClockOutDates] = useState<Set<string>>(new Set())
+  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
   const [currentMonth, setCurrentMonth] = useState(new Date())
+  const [hasNavigated, setHasNavigated] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
-    // Get user name from sessionStorage
     const storedName = sessionStorage.getItem("userName")
 
     if (!storedName) {
@@ -36,52 +52,69 @@ export default function CompletePage() {
 
     setUserName(storedName)
 
-    // Load clock-out dates from API (instead of localStorage)
     fetch("/api/progress")
       .then((res) => res.json())
       .then((data) => {
-        const userDates = data.users?.[storedName] ?? []
-        setClockOutDates(new Set(userDates))
+        const userRecords = data.users?.[storedName] ?? []
+        setAttendanceRecords(userRecords)
       })
       .catch((error) => {
-        console.error("進捗データの取得に失敗しました", error)
-        setClockOutDates(new Set()) // エラー時は空セットを使用
+        console.error("[v0] 勤怠データの取得に失敗しました", error)
+        setAttendanceRecords([])
       })
+
+    setHasNavigated(true)
   }, [router])
 
   const today = new Date()
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
-  const isTodayStamped = clockOutDates.has(todayStr)
+
+  const todayRecord = attendanceRecords.find((record) => record.date === todayStr)
+  const hasClockedIn = todayRecord?.clockIn !== undefined
+  const hasClockedOut = todayRecord?.clockOut !== undefined
 
   const handleDateClick = async (dateStr: string) => {
-    const today = new Date()
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+    // 今日の日付のみクリック可能
+    if (dateStr !== todayStr) return
 
-    // Only allow clicking today's date
-    if (dateStr === todayStr) {
-      if (clockOutDates.has(dateStr)) {
-        return // Already stamped, do nothing
-      }
+    // ページ遷移していない場合はクリック不可
+    if (!hasNavigated) return
 
-      // Add date
-      const newDates = new Set(clockOutDates)
-      newDates.add(dateStr)
+    const now = new Date()
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`
 
-      // Save to API
-      try {
+    try {
+      if (!hasClockedIn) {
         await fetch("/api/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: userName,
             date: todayStr,
+            clockIn: timeStr,
           }),
         })
-      } catch (error) {
-        console.error("日付の保存に失敗しました", error)
-      }
 
-      setClockOutDates(newDates)
+        const newRecord: AttendanceRecord = { date: todayStr, clockIn: timeStr }
+        setAttendanceRecords([...attendanceRecords.filter((r) => r.date !== todayStr), newRecord])
+
+        setHasNavigated(false)
+      } else if (!hasClockedOut) {
+        await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: userName,
+            date: todayStr,
+            clockOut: timeStr,
+          }),
+        })
+
+        const updatedRecord: AttendanceRecord = { ...todayRecord, clockOut: timeStr }
+        setAttendanceRecords([...attendanceRecords.filter((r) => r.date !== todayStr), updatedRecord])
+      }
+    } catch (error) {
+      console.error("[v0] 勤怠記録の保存に失敗しました", error)
     }
   }
 
@@ -99,36 +132,47 @@ export default function CompletePage() {
   const renderCalendar = () => {
     const { daysInMonth, startingDayOfWeek, year, month } = getDaysInMonth(currentMonth)
     const days = []
-    const today = new Date()
-    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
 
-    // Add empty cells for days before the first day of the month
     for (let i = 0; i < startingDayOfWeek; i++) {
       days.push(<div key={`empty-${i}`} className="aspect-square" />)
     }
 
-    // Add cells for each day of the month
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
       const isToday = dateStr === todayStr
-      const isClockedOut = clockOutDates.has(dateStr)
+      const record = attendanceRecords.find((r) => r.date === dateStr)
+      const hasClockedInDate = record?.clockIn !== undefined
+      const hasClockedOutDate = record?.clockOut !== undefined
 
       days.push(
         <button
           key={day}
           onClick={() => handleDateClick(dateStr)}
-          disabled={!isToday}
+          disabled={!isToday || !hasNavigated}
           className={`
             aspect-square rounded-lg flex flex-col items-center justify-center gap-1 transition-all duration-200
             ${isToday ? "bg-gradient-to-br from-orange-400 to-amber-500 text-white shadow-lg ring-4 ring-orange-200 hover:scale-105 cursor-pointer" : "bg-white hover:bg-orange-50"}
             ${!isToday && "cursor-default"}
-            ${isClockedOut && !isToday ? "bg-pink-50" : ""}
+            ${hasClockedInDate && !isToday ? "bg-pink-50" : ""}
+            ${hasClockedOutDate && !isToday ? "bg-gray-50" : ""}
+            ${!hasNavigated && isToday ? "cursor-not-allowed opacity-70" : ""}
           `}
         >
           <span className={`text-sm font-semibold ${isToday ? "text-white" : "text-gray-700"}`}>{day}</span>
-          {isClockedOut && (
+          {hasClockedOutDate && (
             <div className="animate-in zoom-in-50 duration-300">
-              <StampIcon />
+              <ClockOutStampIcon />
+            </div>
+          )}
+          {hasClockedInDate && !hasClockedOutDate && (
+            <div className="animate-in zoom-in-50 duration-300">
+              <ClockInStampIcon />
+            </div>
+          )}
+          {record && (
+            <div className="text-[8px] text-gray-600 leading-tight">
+              {record.clockIn && <div>出: {record.clockIn.slice(0, 5)}</div>}
+              {record.clockOut && <div>退: {record.clockOut.slice(0, 5)}</div>}
             </div>
           )}
         </button>,
@@ -144,7 +188,6 @@ export default function CompletePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100">
-      {/* Header */}
       <header className="bg-white/80 backdrop-blur-sm border-b border-orange-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -152,7 +195,7 @@ export default function CompletePage() {
               <img src="/shift-logo.png" alt="Shift Logo" className="w-full h-full object-contain" />
             </div>
             <h1 className="text-xl font-bold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
-              今日のパソコン知識！
+              勤怠記録システム
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -164,31 +207,65 @@ export default function CompletePage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-3xl mx-auto px-6 py-16">
         <Card className="shadow-2xl border-0 overflow-hidden animate-in fade-in zoom-in-95 duration-700">
           <CardContent className="p-12 space-y-8">
-            {/* Success Icon */}
             <div className="text-center space-y-6">
-              <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full shadow-2xl animate-in zoom-in-50 duration-500">
-                <svg className="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-
-              {/* Congratulations Message */}
-              <div className="space-y-4">
-                <h2 className="text-4xl font-bold text-gray-800">今日のスキルは完了！</h2>
-                <p className="text-2xl font-semibold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
-                  今日も一日頑張りましょう！
-                </p>
-              </div>
+              {!hasClockedIn && (
+                <>
+                  <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-2xl animate-in zoom-in-50 duration-500">
+                    <svg className="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={3}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-4xl font-bold text-gray-800">出勤してください</h2>
+                    <p className="text-2xl font-semibold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                      今日の日付をクリックして出勤スタンプを押しましょう
+                    </p>
+                  </div>
+                </>
+              )}
+              {hasClockedIn && !hasClockedOut && (
+                <>
+                  <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-pink-400 to-pink-500 rounded-full shadow-2xl animate-in zoom-in-50 duration-500">
+                    <svg className="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-4xl font-bold text-gray-800">出勤完了！</h2>
+                    <p className="text-2xl font-semibold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                      お疲れ様でした。退勤時にもう一度クリックしてください
+                    </p>
+                  </div>
+                </>
+              )}
+              {hasClockedOut && (
+                <>
+                  <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full shadow-2xl animate-in zoom-in-50 duration-500">
+                    <svg className="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-4xl font-bold text-gray-800">本日の勤務完了！</h2>
+                    <p className="text-2xl font-semibold bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent">
+                      今日も一日お疲れ様でした！
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="space-y-4">
               <h3 className="text-xl font-bold text-gray-800 text-center">勤怠記録カレンダー</h3>
 
-              {/* Calendar Header */}
               <div className="flex items-center justify-between px-4 py-2">
                 <button
                   onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
@@ -211,7 +288,6 @@ export default function CompletePage() {
                 </button>
               </div>
 
-              {/* Day Labels */}
               <div className="grid grid-cols-7 gap-2 mb-2">
                 {["日", "月", "火", "水", "木", "金", "土"].map((day) => (
                   <div key={day} className="text-center text-sm font-semibold text-gray-600">
@@ -220,10 +296,8 @@ export default function CompletePage() {
                 ))}
               </div>
 
-              {/* Calendar Grid */}
               <div className="grid grid-cols-7 gap-2">{renderCalendar()}</div>
 
-              {/* Legend */}
               <div className="flex items-center justify-center gap-6 pt-4 text-sm">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 bg-gradient-to-br from-orange-400 to-amber-500 rounded shadow-md" />
@@ -231,14 +305,19 @@ export default function CompletePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="scale-75">
-                    <StampIcon />
+                    <ClockInStampIcon />
+                  </div>
+                  <span className="text-gray-600">出勤済み</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="scale-75">
+                    <ClockOutStampIcon />
                   </div>
                   <span className="text-gray-600">退勤済み</span>
                 </div>
               </div>
             </div>
 
-            {/* Motivational Message */}
             <div className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 rounded-2xl p-6 space-y-3">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-orange-400 to-amber-500 rounded-full flex items-center justify-center">
@@ -249,29 +328,15 @@ export default function CompletePage() {
                 <div className="space-y-2">
                   <p className="text-base font-bold text-orange-900">素晴らしいです、{userName}さん！</p>
                   <p className="text-sm text-orange-800 leading-relaxed">
-                    今日学んだショートカットキーを使えば、日々の業務がもっと効率的になります。明日も新しいスキルを一緒に学びましょう！
+                    勤怠記録をしっかりつけることで、働き方を見直すことができます。明日も頑張りましょう！
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Googleフォームおすすめショートカットキーリンク */}
-            <div className="space-y-2 text-center mb-4">
-              <p className="text-base font-semibold text-orange-700">おすすめのショートカットキーを教えてください！</p>
-              <a
-                href="https://docs.google.com/forms/d/e/1FAIpQLSdkQWZFqWlT99uhuM2I1O0GCboZFlY353-9KtnxGd6lKmDyew/viewform" // ←ここを本物のGoogleフォームURLに変更してください
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block px-6 py-3 rounded-lg bg-gradient-to-r from-green-400 to-green-600 text-white font-bold shadow-lg hover:from-green-500 hover:to-green-700 transition-all duration-200"
-              >
-                Googleフォームで送信する
-              </a>
-            </div>
-
-            {/* Action Button */}
             <Button
               onClick={() => router.push("/")}
-              disabled={!isTodayStamped}
+              disabled={!hasClockedIn}
               className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:from-gray-400 disabled:to-gray-400"
             >
               勤怠記録を閉じる

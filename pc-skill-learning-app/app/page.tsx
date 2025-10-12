@@ -15,14 +15,32 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const router = useRouter()
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (name.trim() && password) {
-      // Store user name and password in sessionStorage
-      // Note: storing passwords in sessionStorage is insecure for real apps.
       sessionStorage.setItem("userName", name.trim())
       sessionStorage.setItem("userPassword", password)
-      router.push("/video")
+  
+      // 出勤記録を取得
+      const res = await fetch("/api/progress")
+      const data = await res.json()
+      const userRecords = data.users?.[name.trim()] ?? []
+  
+      // 今日の日付
+      const today = new Date()
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
+  
+      // 今日の出勤記録があるか判定
+      const hasClockedIn = userRecords.some((r: any) =>
+        (typeof r === "string" && r === todayStr) ||
+        (typeof r === "object" && r.date === todayStr && r.clockIn)
+      )
+  
+      if (hasClockedIn) {
+        router.push("/complete")
+      } else {
+        router.push("/video")
+      }
     }
   }
 
