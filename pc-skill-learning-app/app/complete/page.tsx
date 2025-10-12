@@ -41,6 +41,14 @@ export default function CompletePage() {
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [hasNavigated, setHasNavigated] = useState(false)
   const router = useRouter()
+  const [fromPractice, setFromPractice] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('from') === 'practice') {
+      setFromPractice(true)
+    }
+  }, [])
 
   useEffect(() => {
     const storedName = sessionStorage.getItem("userName")
@@ -226,6 +234,21 @@ export default function CompletePage() {
         </div>
       </header>
 
+      {/* 前のページに戻るボタン（fromPracticeがtrueのときは非表示、fromPracticeがfalseかつリファラーがある場合のみ表示） */}
+      {(!fromPractice && document.referrer && !document.referrer.endsWith('/')) && (
+        <div className="max-w-7xl mx-auto px-6 mt-4">
+          <Button
+            onClick={() => {
+              router.push('/video?from=complete')
+            }}
+            className="h-10 px-6 text-base font-bold bg-gradient-to-r from-orange-300 to-amber-400 text-white rounded-lg shadow-md hover:from-orange-400 hover:to-amber-500 transition-all duration-200"
+          >
+            ← 前のページに戻る
+          </Button>
+        </div>
+      )}
+
+      {/* Main Content */}
       <main className="max-w-3xl mx-auto px-6 py-16">
         <Card className="shadow-2xl border-0 overflow-hidden animate-in fade-in zoom-in-95 duration-700">
           <CardContent className="p-12 space-y-8">
@@ -283,7 +306,7 @@ export default function CompletePage() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xl font-bold text-gray-800 text-center">勤怠記録カレンダー</h3>
+              <h3 className="text-xl font-bold text-gray-800 text-center">学習記録カレンダー</h3>
 
               <div className="flex items-center justify-between px-4 py-2">
                 <button
@@ -332,7 +355,7 @@ export default function CompletePage() {
                   <div className="scale-75">
                     <ClockOutStampIcon />
                   </div>
-                  <span className="text-gray-600">退勤済み</span>
+                  <span className="text-gray-600">学習済み</span>
                 </div>
               </div>
             </div>
@@ -371,7 +394,7 @@ export default function CompletePage() {
               disabled={!hasClockedIn}
               className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:from-gray-400 disabled:to-gray-400"
             >
-              勤怠記録を閉じる
+              学習記録を閉じる
             </Button>
           </CardContent>
         </Card>

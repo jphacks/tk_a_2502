@@ -93,8 +93,8 @@ export default function PracticePage() {
 
   // 「できた！✓」ボタンがクリックされたときに実行される関数
   const handleComplete = () => {
-    // 完了ページ（"/complete"）に遷移します。
-    router.push("/complete")
+    // 完了ページ（"/complete?from=practice"）に遷移します。
+    router.push("/complete?from=practice")
   }
 
   // --- レンダリングの制御 ---
