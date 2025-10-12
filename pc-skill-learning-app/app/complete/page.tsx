@@ -262,6 +262,19 @@ export default function CompletePage() {
               </div>
             </div>
 
+            {/* Googleフォームおすすめショートカットキーリンク */}
+            <div className="space-y-2 text-center mb-4">
+              <p className="text-base font-semibold text-orange-700">おすすめのショートカットキーを教えてください！</p>
+              <a
+                href="https://docs.google.com/forms/d/e/1FAIpQLSdkQWZFqWlT99uhuM2I1O0GCboZFlY353-9KtnxGd6lKmDyew/viewform" // ←ここを本物のGoogleフォームURLに変更してください
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-6 py-3 rounded-lg bg-gradient-to-r from-green-400 to-green-600 text-white font-bold shadow-lg hover:from-green-500 hover:to-green-700 transition-all duration-200"
+              >
+                Googleフォームで送信する
+              </a>
+            </div>
+
             {/* Action Button */}
             <Button
               onClick={() => router.push("/")}
