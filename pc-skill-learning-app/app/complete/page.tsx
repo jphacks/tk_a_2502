@@ -215,8 +215,8 @@ export default function CompletePage() {
         </div>
       </header>
 
-      {/* 前のページに戻るボタン（fromPracticeでない場合のみ表示） */}
-      {!fromPractice && (
+      {/* 前のページに戻るボタン（fromPracticeがtrueのときは非表示、fromPracticeがfalseかつリファラーがある場合のみ表示） */}
+      {(!fromPractice && document.referrer && !document.referrer.endsWith('/')) && (
         <div className="max-w-7xl mx-auto px-6 mt-4">
           <Button
             onClick={() => {
