@@ -36,7 +36,7 @@ export default function VideoPage() {
   }
 
   const handleUnknown = () => {
-    router.push("/practice")
+    router.push("/practice/day1")
   }
 
   if (!userName) {

@@ -39,7 +39,7 @@ export default function LoginPage() {
       if (hasClockedIn) {
         router.push("/complete")
       } else {
-        router.push("/video")
+        router.push("/video/day1")
       }
     }
   }
