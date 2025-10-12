@@ -103,15 +103,15 @@ export default function VideoPage() {
 
             {/* Video Player */}
               <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-                <video
-                  className="w-full h-full"
-                  controls
-                  poster="/pc-keyboard-shortcuts-tutorial-thumbnail.jpg"
-                  onEnded={() => setVideoEnded(true)}
-                >
-                  <source src="/videos/today.mp4" type="video/mp4" />
-                  お使いのブラウザは動画タグをサポートしていません。
-                </video>
+                <iframe
+                  src="https://drive.google.com/file/d/1j-U4sVjxvfz4qE6Q5klEjHIKKRoIE98s/preview"
+                  allow="autoplay"
+                  className="absolute inset-0 w-full h-full rounded-xl border-0"
+                  style={{ background: "#222" }}
+                  title="動画プレイヤー"
+                  frameBorder="0"
+                  allowFullScreen
+                ></iframe>
               </div>
 
             {/* ...existing code... */}
