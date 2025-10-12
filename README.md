@@ -1,6 +1,7 @@
 # ShiftPlus
 
-[![IMAGE ALT TEXT HERE](https://github.com/jphacks/tk_a_2502/blob/main/pc-skill-learning-app/public/shift-logo.png)]
+[![IMAGE ALT TEXT HERE](<img width="2052" height="1154" alt="ShiftPlus_02" src="https://github.com/user-attachments/assets/8c72eee9-25d8-4a7c-9a82-d7ae548a645a" />
+)]
 
 ## 製品概要
 ### 背景(製品開発のきっかけ、課題等）
