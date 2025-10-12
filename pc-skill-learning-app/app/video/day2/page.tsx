@@ -5,23 +5,18 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 
-export default function VideoPage() {
-  // 戻りフラグ判定（クエリパラメータで判定）
+export default function VideoDay2Page() {
   const [fromPractice, setFromPractice] = useState(false)
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('from') === 'practice') {
-      setFromPractice(true)
-    }
-  }, [])
   const [userName, setUserName] = useState("")
-  const [videoEnded, setVideoEnded] = useState(false)
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
-    // Get user name from sessionStorage
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("from") === "practice") {
+      setFromPractice(true)
+    }
+
     const storedName = sessionStorage.getItem("userName")
     if (!storedName) {
       router.push("/")
@@ -36,7 +31,7 @@ export default function VideoPage() {
   }
 
   const handleUnknown = () => {
-    router.push("/practice/day1")
+    router.push("/practice/day2")
   }
 
   if (!userName) {
@@ -50,7 +45,7 @@ export default function VideoPage() {
           <span>読み込み中...</span>
         </div>
       )}
-      {/* Header */}
+
       <header className="bg-white/80 backdrop-blur-sm border-b border-orange-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -70,54 +65,42 @@ export default function VideoPage() {
         </div>
       </header>
 
-      {/* 次のページに進むボタン（fromPractice時のみ） */}
-      {fromPractice && (
-        <div className="max-w-7xl mx-auto px-6 mt-4 flex justify-end">
-          <Button
-            onClick={() => router.push('/practice')}
-            className="h-10 px-6 text-base font-bold bg-gradient-to-r from-orange-300 to-amber-400 text-white rounded-lg shadow-md hover:from-orange-400 hover:to-amber-500 transition-all duration-200"
-          >
-            次のページに進む →
-          </Button>
-        </div>
-      )}
-
-      {/* Main Content */}
       <main className="max-w-5xl mx-auto px-6 py-12">
-        {/* ...existing code... */}
         <Card className="shadow-2xl border-0 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-700">
           <CardContent className="p-8 space-y-6">
-            {/* Video Title with Badge */}
             <div className="text-center space-y-2">
               <div className="inline-flex items-center gap-3 px-7 py-2 rounded-full bg-gradient-to-r from-orange-400 to-amber-400 text-white text-2xl font-extrabold shadow-lg">
                 <svg className="w-8 h-8 mr-2" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" fill="white" />
                   <path d="M8 12l2 2 4-4" stroke="orange" strokeWidth="2" fill="none" />
                 </svg>
-                ２日目
+                今日のスキル
               </div>
-                <div className="mt-4">
-                  <h2 className="text-2xl font-bold text-gray-800">Windows + V でクリップボード履歴</h2>
-                </div>
             </div>
 
-            {/* Video Player */}
-              <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
-                <iframe
-                  src="https://drive.google.com/file/d/1j-U4sVjxvfz4qE6Q5klEjHIKKRoIE98s/preview"
-                  allow="autoplay"
-                  className="absolute inset-0 w-full h-full rounded-xl border-0"
-                  style={{ background: "#222" }}
-                  title="動画プレイヤー"
-                  frameBorder="0"
-                  allowFullScreen
-                ></iframe>
+            <div className="text-center mt-6">
+              <h2 className="text-2xl font-bold text-gray-800">Ctrl + A で全選択</h2>
+            </div>
+
+            <div className="relative aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-lg">
+              <iframe
+                src="https://drive.google.com/file/d/1j-U4sVjxvfz4qE6Q5klEjHIKKRoIE98s/preview"
+                className="w-full h-full"
+                allow="autoplay"
+                title="今日のスキル動画"
+              />
+            </div>
+
+            {fromPractice ? (
+              <div className="flex justify-end pt-2">
+                <Button
+                  onClick={() => router.push("/video/day3")}
+                  className="h-12 px-8 text-base font-bold bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white shadow-md transition-all duration-200 rounded-xl"
+                >
+                  次のページに進む →
+                </Button>
               </div>
-
-            {/* ...existing code... */}
-
-            {/* Action Buttons: 条件で表示切替 */}
-            {!fromPractice && (
+            ) : (
               <div className="flex flex-col md:flex-row gap-4 pt-2">
                 <Button
                   onClick={handleKnown}
@@ -131,10 +114,10 @@ export default function VideoPage() {
                 >
                   知らなかった
                 </Button>
+
               </div>
             )}
 
-            {/* Tips */}
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 space-y-2">
               <div className="flex items-start gap-2">
                 <svg className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -147,9 +130,9 @@ export default function VideoPage() {
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-orange-900">今日のポイント</p>
                   <p className="text-sm text-orange-800">
-                    Windowsキー + V を押すと、過去にコピーした内容（クリップボード履歴）を一覧表示できます。<br />
-                    何度もコピー＆ペーストする作業が劇的に効率化します！<br />
-                    <span className="font-bold">※初回は機能を有効化する必要があります。</span>
+                    Ctrl + A を押すと、ページ内のすべてのテキストや要素を一度に選択できます。
+                    <br />
+                    長い文章をコピーしたり、ファイルを全選択する際に非常に便利です！
                   </p>
                 </div>
               </div>
