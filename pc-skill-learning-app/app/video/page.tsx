@@ -8,11 +8,19 @@ import { Button } from "@/components/ui/button"
 export default function VideoPage() {
   // 戻りフラグ判定（クエリパラメータで判定）
   const [fromPractice, setFromPractice] = useState(false)
+  const [fromComplete, setFromComplete] = useState(false)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     if (params.get('from') === 'practice') {
       setFromPractice(true)
+      setFromComplete(false)
+    } else if (params.get('from') === 'complete') {
+      setFromPractice(false)
+      setFromComplete(false)
+    } else {
+      setFromPractice(false)
+      setFromComplete(false)
     }
   }, [])
   const [userName, setUserName] = useState("")
@@ -70,7 +78,7 @@ export default function VideoPage() {
         </div>
       </header>
 
-      {/* 次のページに進むボタン（fromPractice時のみ） */}
+      {/* 次のページに進むボタン（fromPractice時のみ、ヘッダー下） */}
       {fromPractice && (
         <div className="max-w-7xl mx-auto px-6 mt-4 flex justify-end">
           <Button
@@ -117,7 +125,7 @@ export default function VideoPage() {
             {/* ...existing code... */}
 
             {/* Action Buttons: 条件で表示切替 */}
-            {!fromPractice && (
+            {(!fromPractice) && (
               <div className="flex flex-col md:flex-row gap-4 pt-2">
                 <Button
                   onClick={handleKnown}
@@ -130,6 +138,18 @@ export default function VideoPage() {
                   className="md:w-27/55 w-full h-16 text-lg font-semibold bg-gradient-to-r from-green-400 to-green-700 hover:from-green-500 hover:to-green-800 shadow-lg hover:shadow-xl transition-all duration-200"
                 >
                   知らなかった
+                </Button>
+              </div>
+            )}
+
+            {/* 次のページに進むボタン（fromPractice時のみ、動画下部分） */}
+            {fromPractice && (
+              <div className="flex justify-end pt-6">
+                <Button
+                  onClick={() => router.push('/practice')}
+                  className="h-10 px-6 text-base font-bold bg-gradient-to-r from-orange-300 to-amber-400 text-white rounded-lg shadow-md hover:from-orange-400 hover:to-amber-500 transition-all duration-200"
+                >
+                  次のページに進む →
                 </Button>
               </div>
             )}
